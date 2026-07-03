@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>60 Days No PMO - Advanced Tracker</title>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            color: #38bdf8;
+            margin-bottom: 5px;
+            font-size: 2rem;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #a855f7, #6366f1);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(168, 85, 247, 0.4);
+        }
+
+        /* Grid Utama Statistik */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        @media (min-width: 600px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-box {
+            background: #0f172a;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+        }
+
+        .stat-box h3 {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-box p {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #38bdf8;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: #334155;
+            border-radius: 20px;
+            height: 28px;
+            width: 100%;
+            margin-bottom: 25px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar {
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .progress-text {
+            position: absolute;
+            width: 100%;
+            text-align: center;
+            top: 50%;
+            transform: translateY(-50%);
+            font-weight: bold;
+            font-size: 0.9rem;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            padding: 14px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover { 
+            background: #059669; 
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover { 
+            background: #dc2626; 
+            transform: translateY(-2px);
+        }
+
+        /* Layout Bawah: Grafik & Grid Hari */
+        .dashboard-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 768px) {
+            .dashboard-layout {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .panel {
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            text-align: left;
+        }
+
+        .panel h3 {
+            color: #38bdf8;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        /* Grid Hari */
+        .days-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding-right: 5px;
+        }
+
+        /* Custom Scrollbar untuk Grid Hari */
+        .days-grid::-webkit-scrollbar { width: 6px; }
+        .days-grid::-webkit-scrollbar-thumb { background: #334155; border-radius: 10px; }
+
+        .day-box {
+            aspect-ratio: 1;
+            background: #1e293b;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.8rem;
+            color: #64748b;
+            border: 1px solid #334155;
+        }
+
+        .day-box.completed {
+            background: linear-gradient(135deg, #0284c7, #0369a1);
+            color: white;
+            border: none;
+        }
+
+        .day-box.current {
+            border: 2px solid #38bdf8;
+            color: #38bdf8;
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .info-text {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-top: 15px;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>60-Day No PMO Challenge</h1>
+        <div class="rank-badge" id="rank-badge">RANK: LOADING...</div>
+
+        <!-- 4 Kotak Data Lengkap -->
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h3>Hari Saat Ini</h3>
+                <p id="current-day-text">Day 1</p>
+            </div>
+            <div class="stat-box">
+                <h3>Best Streak</h3>
+                <p id="best-streak-text">0 Hari</p>
+            </div>
+            <div class="stat-box">
+                <h3>Total Relapse</h3>
+                <p id="total-relapse-text">0 Kali</p>
+            </div>
+            <div class="stat-box">
+                <h3>Total Hari Bersih</h3>
+                <p id="total-saved-text">0 Hari</p>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+            <div class="progress-text" id="progress-bar-text">0% (0 / 60 Hari)</div>
+        </div>
+
+        <!-- Tombol Aksi -->
+        <div class="btn-group">
+            <button class="btn-success" onclick="nextDay()">Selesai Hari Ini 🎉</button>
+            <button class="btn-danger" onclick="resetChallenge()">Saya Gagal / Relapse 🔄</button>
+        </div>
+
+        <!-- Bagian Bawah Dashboard -->
+        <div class="dashboard-layout">
+            <!-- Kiri: Grafik -->
+            <div class="panel">
+                <h3>Grafik Riwayat Pertahanan</h3>
+                <canvas id="historyChart" style="max-height: 280px;"></canvas>
+                <p class="info-text">💡 Grafik ini mencatat sampai mana hari terakhirmu bertahan sebelum mengalami relapse pada ronde-ronde sebelumnya.</p>
+            </div>
+
+            <!-- Kanan: Grid Checklist -->
+            <div class="panel">
+                <h3>Checklist Perjalanan</h3>
+                <div class="days-grid" id="days-grid"></div>
+                <p class="info-text">⭐ Kotak biru menunjukkan hari yang sukses dilewati. Kotak yang berkedip adalah targetmu hari ini.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mengambil data lengkap dari LocalStorage
+        let currentDay = parseInt(localStorage.getItem('adv_pmo_currentDay')) || 1;
+        let bestStreak = parseInt(localStorage.getItem('adv_pmo_bestStreak')) || 0;
+        let totalRelapse = parseInt(localStorage.getItem('adv_pmo_totalRelapse')) || 0;
+        let totalSavedDays = parseInt(localStorage.getItem('adv_pmo_totalSavedDays')) || 0;
+        let failHistory = JSON.parse(localStorage.getItem('adv_pmo_failHistory')) || [];
+
+        const totalDays = 60;
+        let chartInstance = null;
+
+        function init() {
+            renderGrid();
+            updateStats();
+            renderChart();
+        }
+
+        // Penentuan Pangkat/Rank berdasarkan hari saat ini
+        function getRank(day) {
+            if (day >= 60) return "👑 THE LEGEND (60+ Hari)";
+            if (day >= 45) return "💎 Master Mind (45-59 Hari)";
+            if (day >= 30) return "🔥 Overlord (30-44 Hari)";
+            if (day >= 15) return "⚔️ Warrior (15-29 Hari)";
+            if (day >= 7)  return "🛡️ Defender (7-14 Hari)";
+            return "🌱 Newbie (1-6 Hari)";
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('days-grid');
+            grid.innerHTML = '';
+            
+            for (let i = 1; i <= totalDays; i++) {
+                const box = document.createElement('div');
+                box.classList.add('day-box');
+                box.innerText = `D${i}`;
+
+                if (i < currentDay) {
+                    box.classList.add('completed');
+                } else if (i === currentDay && currentDay <= totalDays) {
+                    box.classList.add('current');
+                }
+                grid.appendChild(box);
+            }
+        }
+
+        function updateStats() {
+            let displayDay = currentDay > totalDays ? totalDays : currentDay;
+            let completedDays = currentDay - 1;
+            let percent = Math.round((completedDays / totalDays) * 100);
+
+            // Update Teks Data
+            document.getElementById('current-day-text').innerText = `Day ${displayDay}`;
+            document.getElementById('best-streak-text').innerText = `${bestStreak} Hari`;
+            document.getElementById('total-relapse-text').innerText = `${totalRelapse} Kali`;
+            document.getElementById('total-saved-text').innerText = `${totalSavedDays} Hari`;
+            document.getElementById('rank-badge').innerText = `RANK: ${getRank(displayDay)}`;
+            
+            // Update Progress Bar
+            const progressBar = document.getElementById('progress-bar');
+            progressBar.style.width = `${percent}%`;
+            document.getElementById('progress-bar-text').innerText = `${percent}% (${completedDays} / ${totalDays} Hari)`;
+        }
+
+        function nextDay() {
+            if (currentDay <= totalDays) {
+                currentDay++;
+                totalSavedDays++; // Tambah total akumulasi hari bersih sepanjang masa
+                
+                // Cek apakah streak saat ini memecahkan rekor Best Streak
+                let currentStreak = currentDay - 1;
+                if (currentStreak > bestStreak) {
+                    bestStreak = currentStreak;
+                }
+
+                saveToStorage();
+                renderGrid();
+                updateStats();
+
+                if (currentDay > totalDays) {
+                    alert("LUAR BIASA! Kamu resmi mencapai 60 hari tanpa PMO! Kamu adalah pemenang sejati! 👑🔥");
+                }
+            }
+        }
+
+        function resetChallenge() {
+            let yakin = confirm("Jangan biarkan satu kesalahan menghancurkan impianmu. Catat hari terakhirmu ke grafik, pelajari pemicunya, lalu mulai lagi dari Day 1. Kamu siap bangkit?");
+            
+            if (yakin) {
+                let skorTerakhir = currentDay - 1;
+                failHistory.push(skorTerakhir);
+                
+                // Batasi riwayat grafik hanya menampilkan 8 percobaan terakhir
+                if (failHistory.length > 8) failHistory.shift();
+                
+                totalRelapse++; // Tambah hitungan total gagal
+                currentDay = 1; // Kembali ke hari pertama
+
+                saveToStorage();
+                renderGrid();
+                updateStats();
+                renderChart();
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('adv_pmo_currentDay', currentDay);
+            localStorage.setItem('adv_pmo_bestStreak', bestStreak);
+            localStorage.setItem('adv_pmo_totalRelapse', totalRelapse);
+            localStorage.setItem('adv_pmo_totalSavedDays', totalSavedDays);
+            localStorage.setItem('adv_pmo_failHistory', JSON.stringify(failHistory));
+        }
+
+        function renderChart() {
+            const ctx = document.getElementById('historyChart').getContext('2d');
+            const labels = failHistory.map((_, index) => `Ronde ${index + 1}`);
+            const dataData = failHistory.length === 0 ? [0] : failHistory;
+            const dataLabels = failHistory.length === 0 ? ['Belum Ada Riwayat'] : labels;
+
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dataLabels,
+                    datasets: [{
+                        label: 'Hari Tertinggi',
+                        data: dataData,
+                        borderColor: '#a855f7',
+                        backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4,
+                        pointBackgroundColor: '#38bdf8'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 60,
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        },
+                        x: {
+                            grid: { color: '#334155' },
+                            ticks: { color: '#94a3b8' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
